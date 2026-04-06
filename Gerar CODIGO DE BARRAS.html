@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Códigos de Barras - Sistema Completo</title>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+        
+        /* Cabeçalho */
+        .header {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        /* Painel de Adição de Seriais */
+        .add-panel {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            color: white;
+        }
+        
+        .add-panel h2 {
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        .add-panel textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #fff;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+            resize: vertical;
+            margin-bottom: 10px;
+        }
+        
+        .add-panel textarea:focus {
+            outline: none;
+            border-color: #ffc107;
+        }
+        
+        .add-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .add-btn {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .add-btn:hover {
+            background-color: #45a049;
+            transform: translateY(-2px);
+        }
+        
+        .example-btn {
+            background-color: #ff9800;
+        }
+        
+        .example-btn:hover {
+            background-color: #f57c00;
+        }
+        
+        .clear-all-btn {
+            background-color: #f44336;
+        }
+        
+        .clear-all-btn:hover {
+            background-color: #da190b;
+        }
+        
+        .delete-multiple-btn {
+            background-color: #9c27b0;
+        }
+        
+        .delete-multiple-btn:hover {
+            background-color: #7b1fa2;
+        }
+        
+        .helper-text {
+            font-size: 12px;
+            margin-top: 10px;
+            opacity: 0.9;
+        }
+        
+        /* Painel de Controle */
+        .control-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stats-card h3 {
+            font-size: 14px;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+        
+        .stats-card .number {
+            font-size: 32px;
+            font-weight: bold;
+        }
+        
+        .stats-card.scanned {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+        }
+        
+        .stats-card.remaining {
+            background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+        }
+        
+        .stats-card.percentage {
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+        }
+        
+        /* Barra de progresso */
+        .progress-container {
+            margin-top: 15px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background-color: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        /* Barra de pesquisa */
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 12px 15px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        .search-input:focus {
+            border-color: #4CAF50;
+        }
+        
+        .search-btn {
+            padding: 12px 25px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        
+        .search-btn:hover {
+            background-color: #45a049;
+        }
+        
+        .clear-btn {
+            background-color: #f44336;
+        }
+        
+        .clear-btn:hover {
+            background-color: #da190b;
+        }
+        
+        .reset-btn {
+            background-color: #ff9800;
+        }
+        
+        .reset-btn:hover {
+            background-color: #f57c00;
+        }
+        
+        /* Container dos códigos */
+        .barcode-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            padding: 10px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        /* Card de código de barras */
+        .barcode-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            text-align: center;
+            width: 350px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        
+        .barcode-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+        
+        /* Botão de excluir */
+        .delete-btn {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .barcode-card:hover .delete-btn {
+            opacity: 1;
+        }
+        
+        .delete-btn:hover {
+            background: #d32f2f;
+            transform: scale(1.1);
+        }
+        
+        /* Card bipado (lido) */
+        .barcode-card.scanned {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border: 2px solid #4CAF50;
+            opacity: 0.85;
+        }
+        
+        .barcode-card.scanned::before {
+            content: "✓✓ BIPADO ✓✓";
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #4CAF50;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: bold;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        /* Card destacado */
+        .barcode-card.highlighted {
+            background: linear-gradient(135deg, #fff9c4 0%, #fff59d 100%);
+            box-shadow: 0 0 0 3px #ffc107, 0 5px 20px rgba(0,0,0,0.2);
+            transform: scale(1.02);
+        }
+        
+        /* Card escondido pela pesquisa */
+        .barcode-card.hidden {
+            display: none;
+        }
+        
+        .barcode-wrapper {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+        
+        canvas {
+            display: block;
+            margin: 0 auto;
+            background: white;
+        }
+        
+        .serial-number {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 15px 0 10px;
+            color: #000;
+            font-family: 'Courier New', monospace;
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 5px;
+            word-break: break-all;
+            letter-spacing: 1px;
+        }
+        
+        .barcode-card.scanned .serial-number {
+            background: #c8e6c9;
+            text-decoration: line-through;
+            opacity: 0.8;
+        }
+        
+        .click-hint {
+            font-size: 11px;
+            color: #999;
+            margin-top: 8px;
+        }
+        
+        .status {
+            font-size: 12px;
+            color: #4CAF50;
+            margin-top: 5px;
+        }
+        
+        .barcode-card.scanned .status {
+            color: #2e7d32;
+            font-weight: bold;
+        }
+        
+        .footer {
+            text-align: center;
+            margin: 30px 0 20px;
+            padding: 15px;
+            color: #666;
+            font-size: 12px;
+            border-top: 1px solid #ddd;
+        }
+        
+        /* Modal de confirmação */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            max-width: 400px;
+            animation: slideIn 0.3s ease;
+        }
+        
+        .modal-content h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .modal-content p {
+            margin-bottom: 20px;
+            color: #666;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .modal-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .modal-confirm {
+            background: #f44336;
+            color: white;
+        }
+        
+        .modal-cancel {
+            background: #ccc;
+            color: #333;
+        }
+        
+        /* Animações */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .barcode-card.highlighted {
+            animation: pulse 0.5s ease;
+        }
+        
+        .barcode-card.scanned {
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 50px;
+            font-size: 18px;
+            color: #999;
+        }
+        
+        /* Notificação */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .notification.error {
+            background: #f44336;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @media print {
+            .header, .search-box, .click-hint, .footer, .control-panel, .add-panel, .delete-btn {
+                display: none;
+            }
+            .barcode-card {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .barcode-card {
+                width: 100%;
+                max-width: 350px;
+            }
+            .search-box {
+                flex-direction: column;
+            }
+            .notification {
+                top: auto;
+                bottom: 20px;
+                right: 20px;
+                left: 20px;
+                text-align: center;
+            }
+            .delete-btn {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📦 Códigos de Barras - Sistema Completo</h1>
+        
+        <!-- Painel de Adição de Seriais -->
+        <div class="add-panel">
+            <h2>➕ Adicionar Novos Números de Série</h2>
+            <textarea id="newSerialsInput" rows="3" placeholder="Digite os números de série separados por vírgula&#10;Exemplo: ABC123456, XYZ789012, DEF345678&#10;&#10;Ou um por linha:&#10;ABC123456&#10;XYZ789012&#10;DEF345678"></textarea>
+            <div class="add-buttons">
+                <button id="addSerialsBtn" class="add-btn">➕ Adicionar Seriais</button>
+                <button id="exampleBtn" class="add-btn example-btn">📝 Carregar Exemplo</button>
+                <button id="deleteMultipleBtn" class="add-btn delete-multiple-btn">🗑️ Excluir Múltiplos</button>
+                <button id="clearAllSerialsBtn" class="add-btn clear-all-btn">⚠️ Remover Todos</button>
+            </div>
+            <div class="helper-text">
+                💡 Dica: Separe os números por vírgula (,) ou coloque um por linha. Passe o mouse sobre os cards para ver o botão de excluir.
+            </div>
+        </div>
+        
+        <!-- Painel de Controle -->
+        <div class="control-panel">
+            <div class="stats-card">
+                <h3>📊 Total de Códigos</h3>
+                <div class="number" id="totalCount">0</div>
+            </div>
+            <div class="stats-card scanned">
+                <h3>✅ Códigos Bipados</h3>
+                <div class="number" id="scannedCount">0</div>
+            </div>
+            <div class="stats-card remaining">
+                <h3>⏳ Restantes</h3>
+                <div class="number" id="remainingCount">0</div>
+            </div>
+            <div class="stats-card percentage">
+                <h3>📈 Progresso</h3>
+                <div class="number" id="percentageCount">0%</div>
+            </div>
+        </div>
+        
+        <!-- Barra de Progresso -->
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill">0%</div>
+            </div>
+        </div>
+        
+        <!-- Barra de pesquisa -->
+        <div class="search-box">
+            <input type="text" id="searchInput" class="search-input" placeholder="Digite o número de série para pesquisar...">
+            <button id="searchBtn" class="search-btn">🔍 Pesquisar</button>
+            <button id="clearBtn" class="search-btn clear-btn">🗑️ Limpar</button>
+            <button id="resetBtn" class="search-btn reset-btn">🔄 Resetar Bipagens</button>
+        </div>
+        
+        <div class="stats" id="stats" style="background: #e3f2fd; padding: 10px; border-radius: 5px; font-size: 14px; color: #1976d2; text-align: center;">
+            💡 Dica: Passe o mouse sobre qualquer código para ver o botão de excluir (X) no canto superior esquerdo.
+        </div>
+    </div>
+    
+    <div class="barcode-container" id="barcode-container"></div>
+    
+    <div class="footer">
+        ✅ Clique em qualquer código para marcar como bipado | Botão X (canto esquerdo) para excluir<br>
+        📱 Os códigos bipados ficam verdes e com risco no texto
+    </div>
+    
+    <!-- Modal de confirmação -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <h3>⚠️ Confirmar Exclusão</h3>
+            <p id="modalMessage">Tem certeza que deseja excluir este item?</p>
+            <div class="modal-buttons">
+                <button id="modalConfirmBtn" class="modal-btn modal-confirm">Sim, Excluir</button>
+                <button id="modalCancelBtn" class="modal-btn modal-cancel">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Lista inicial de números de série
+        let serialNumbers = [
+            "FNS172501WP", "FNS17250D6S", "FNS172900YB", "AGA1731U6A6",
+            "AVJ2002381P", "AVJ20023826", "FNS15400BET", "FNS175313K0",
+            "FNS180112ZM", "FNS18041Q1A", "FNS18050FCL", "FNS18050QYS",
+            "FNS18050RL7", "FNS18050SQK", "FNS18050TZG", "FNS18050V88",
+            "FNS1805149T", "FNS180514RC", "FNS19240F76", "FNS19240MN9",
+            "FNS19251ULU", "FNS19251V4H", "FNS19251V4X", "FNS19251V5Q",
+            "FNS192711JW", "FNS192711K1", "FNS192711LV", "FNS192711M5",
+            "FNS19271FDC", "AGA1731U7BP", "FNS18050S9J", "FNS18050USB",
+            "FNS18050VDU", "FNS18050ZC2", "FNS180510ZL", "FNS1805145J",
+            "FNS1805176L", "FNS18051DRM", "FNS192407XJ", "FNS1924080N",
+            "FNS19240BPR", "FNS19240BQ6", "FNS19240FKC", "FNS19241B9B",
+            "FNS19241B9X", "FNS19241BA5", "FNS192512D2", "FNS19251UQK",
+            "FNS19270HF2", "FNS19270HJ1", "FNS19270M6S", "FNS192711MK",
+            "FNS19271WY4"
+        ];
+        
+        // Função para limpar e validar os números de série
+        function cleanSerialNumber(serial) {
+            if (!serial) return '';
+            let cleaned = serial.toString().trim().replace(/\s+/g, '');
+            cleaned = cleaned.replace(/[^A-Z0-9]/g, '');
+            return cleaned;
+        }
+        
+        // Função para processar texto com múltiplos seriais
+        function parseMultipleSerials(input) {
+            let text = input.replace(/\n/g, ',');
+            let parts = text.split(',');
+            let serials = parts
+                .map(s => cleanSerialNumber(s))
+                .filter(s => s.length > 0);
+            return [...new Set(serials)];
+        }
+        
+        let container = document.getElementById('barcode-container');
+        let cards = [];
+        let scannedSerials = new Set();
+        let pendingDeleteSerial = null;
+        let pendingDeleteMultiple = [];
+        
+        // Carregar dados salvos
+        function loadSavedData() {
+            const savedSerials = localStorage.getItem('serialNumbers_v4');
+            if (savedSerials) {
+                try {
+                    const parsed = JSON.parse(savedSerials);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        serialNumbers = parsed;
+                    }
+                } catch(e) {}
+            }
+            
+            const savedScanned = localStorage.getItem('scannedSerials_v4');
+            if (savedScanned) {
+                try {
+                    const scanned = JSON.parse(savedScanned);
+                    scannedSerials = new Set(scanned);
+                } catch(e) {}
+            }
+            
+            console.log('📀 Dados carregados:', serialNumbers.length, 'seriais,', scannedSerials.size, 'bipados');
+        }
+        
+        // Salvar dados
+        function saveData() {
+            localStorage.setItem('serialNumbers_v4', JSON.stringify(serialNumbers));
+            localStorage.setItem('scannedSerials_v4', JSON.stringify([...scannedSerials]));
+        }
+        
+        // Excluir serial individual
+        function deleteSerial(serial) {
+            const index = serialNumbers.indexOf(serial);
+            if (index !== -1) {
+                serialNumbers.splice(index, 1);
+                scannedSerials.delete(serial);
+                saveData();
+                refreshBarcodes();
+                showNotification(`✅ Serial ${serial} removido com sucesso!`);
+                return true;
+            }
+            return false;
+        }
+        
+        // Excluir múltiplos seriais
+        function deleteMultipleSerials() {
+            if (pendingDeleteMultiple.length === 0) return;
+            
+            pendingDeleteMultiple.forEach(serial => {
+                const index = serialNumbers.indexOf(serial);
+                if (index !== -1) {
+                    serialNumbers.splice(index, 1);
+                    scannedSerials.delete(serial);
+                }
+            });
+            
+            saveData();
+            refreshBarcodes();
+            showNotification(`✅ ${pendingDeleteMultiple.length} serial(is) removido(s) com sucesso!`);
+            pendingDeleteMultiple = [];
+        }
+        
+        // Abrir modal para exclusão múltipla
+        function openDeleteMultipleModal() {
+            const nonScanned = serialNumbers.filter(s => !scannedSerials.has(s));
+            
+            if (nonScanned.length === 0) {
+                showNotification('⚠️ Não há itens não bipados para excluir!', 'error');
+                return;
+            }
+            
+            pendingDeleteMultiple = [...nonScanned];
+            document.getElementById('modalMessage').innerHTML = `Tem certeza que deseja excluir TODOS os <strong>${nonScanned.length}</strong> itens que NÃO FORAM BIPADOS?<br><br>Esta ação não pode ser desfeita.`;
+            document.getElementById('modal').style.display = 'flex';
+        }
+        
+        // Fechar modal
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+            pendingDeleteSerial = null;
+            pendingDeleteMultiple = [];
+        }
+        
+        // Confirmar exclusão
+        function confirmDelete() {
+            if (pendingDeleteSerial) {
+                deleteSerial(pendingDeleteSerial);
+                pendingDeleteSerial = null;
+            } else if (pendingDeleteMultiple.length > 0) {
+                deleteMultipleSerials();
+            }
+            closeModal();
+        }
+        
+        // Marcar código como bipado
+        function markAsScanned(serial, isManual = false) {
+            const cleanedSerial = cleanSerialNumber(serial);
+            
+            if (scannedSerials.has(cleanedSerial)) {
+                if (!isManual) {
+                    showNotification(`⚠️ Código ${cleanedSerial} já foi bipado!`, 'error');
+                }
+                return false;
+            }
+            
+            if (!serialNumbers.includes(cleanedSerial)) {
+                showNotification(`❌ Código não encontrado: ${cleanedSerial}`, 'error');
+                return false;
+            }
+            
+            scannedSerials.add(cleanedSerial);
+            saveData();
+            
+            const card = cards.find(c => c.getAttribute('data-serial') === cleanedSerial);
+            if (card) {
+                card.classList.add('scanned');
+                const statusDiv = card.querySelector('.status');
+                if (statusDiv) {
+                    statusDiv.innerHTML = '✓✓ BIPADO ✓✓';
+                    statusDiv.style.color = '#2e7d32';
+                    statusDiv.style.fontWeight = 'bold';
+                }
+            }
+            
+            updateStats();
+            showNotification(`✅ Código bipado: ${cleanedSerial}`, 'success');
+            playBeep();
+            
+            return true;
+        }
+        
+        // Adicionar novos seriais
+        function addNewSerials() {
+            const input = document.getElementById('newSerialsInput').value;
+            if (!input.trim()) {
+                showNotification('⚠️ Digite pelo menos um número de série!', 'error');
+                return;
+            }
+            
+            const newSerials = parseMultipleSerials(input);
+            
+            if (newSerials.length === 0) {
+                showNotification('⚠️ Nenhum número de série válido encontrado!', 'error');
+                return;
+            }
+            
+            let addedCount = 0;
+            let duplicateCount = 0;
+            
+            newSerials.forEach(serial => {
+                if (!serialNumbers.includes(serial)) {
+                    serialNumbers.push(serial);
+                    addedCount++;
+                } else {
+                    duplicateCount++;
+                }
+            });
+            
+            if (addedCount > 0) {
+                saveData();
+                refreshBarcodes();
+                showNotification(`✅ ${addedCount} novo(s) serial(is) adicionado(s)!${duplicateCount > 0 ? ` (${duplicateCount} duplicado(s) ignorado(s))` : ''}`);
+                document.getElementById('newSerialsInput').value = '';
+            } else {
+                showNotification(`⚠️ Todos os ${duplicateCount} serial(is) já existem!`, 'error');
+            }
+        }
+        
+        // Limpar todos os seriais
+        function clearAllSerials() {
+            if (confirm('⚠️ ATENÇÃO: Isso irá remover TODOS os números de série e TODAS as bipagens! Esta ação não pode ser desfeita. Deseja continuar?')) {
+                serialNumbers = [];
+                scannedSerials.clear();
+                saveData();
+                refreshBarcodes();
+                showNotification('🗑️ Todos os seriais foram removidos!');
+            }
+        }
+        
+        // Carregar exemplo
+        function loadExample() {
+            const example = "FNS12345678, FNS87654321, AGA99999999, AVJ11111111";
+            document.getElementById('newSerialsInput').value = example;
+            showNotification('📝 Exemplo carregado! Clique em "Adicionar Seriais" para adicionar.');
+        }
+        
+        // Refrescar todos os códigos
+        function refreshBarcodes() {
+            container.innerHTML = '';
+            cards = [];
+            generateBarcodes();
+        }
+        
+        // Reproduzir som
+        function playBeep() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 880;
+                gainNode.gain.value = 0.2;
+                
+                oscillator.start();
+                gainNode.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + 0.2);
+                oscillator.stop(audioContext.currentTime + 0.2);
+            } catch(e) {}
+        }
+        
+        // Mostrar notificação
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type === 'error' ? 'error' : ''}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+        
+        // Atualizar estatísticas
+        function updateStats() {
+            const total = serialNumbers.length;
+            const scanned = scannedSerials.size;
+            const remaining = total - scanned;
+            const percentage = total > 0 ? Math.round((scanned / total) * 100) : 0;
+            
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('scannedCount').textContent = scanned;
+            document.getElementById('remainingCount').textContent = remaining;
+            document.getElementById('percentageCount').textContent = `${percentage}%`;
+            
+            const progressFill = document.getElementById('progressFill');
+            progressFill.style.width = `${percentage}%`;
+            progressFill.textContent = `${percentage}%`;
+            
+            if (percentage === 100 && total > 0) {
+                progressFill.style.background = 'linear-gradient(90deg, #4CAF50, #8BC34A)';
+            } else if (percentage >= 75) {
+                progressFill.style.background = 'linear-gradient(90deg, #8BC34A, #CDDC39)';
+            } else if (percentage >= 50) {
+                progressFill.style.background = 'linear-gradient(90deg, #FFC107, #FF9800)';
+            } else {
+                progressFill.style.background = 'linear-gradient(90deg, #FF9800, #F57C00)';
+            }
+        }
+        
+        // Gerar códigos de barras
+        function generateBarcodes() {
+            if (serialNumbers.length === 0) {
+                container.innerHTML = '<div class="no-results">📭 Nenhum código cadastrado. Adicione novos seriais no painel superior!</div>';
+                updateStats();
+                return;
+            }
+            
+            serialNumbers.forEach((serial, index) => {
+                const card = document.createElement('div');
+                card.className = 'barcode-card';
+                card.setAttribute('data-serial', serial);
+                card.setAttribute('data-index', index);
+                
+                if (scannedSerials.has(serial)) {
+                    card.classList.add('scanned');
+                }
+                
+                // Botão de excluir
+                const deleteBtn = document.createElement('button');
+                deleteBtn.innerHTML = '✕';
+                deleteBtn.className = 'delete-btn';
+                deleteBtn.title = 'Excluir este código';
+                deleteBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    pendingDeleteSerial = serial;
+                    document.getElementById('modalMessage').innerHTML = `Tem certeza que deseja excluir o serial <strong>${serial}</strong>?<br><br>Esta ação não pode ser desfeita.`;
+                    document.getElementById('modal').style.display = 'flex';
+                };
+                
+                const wrapper = document.createElement('div');
+                wrapper.className = 'barcode-wrapper';
+                
+                const canvas = document.createElement('canvas');
+                canvas.id = `barcode-${index}`;
+                canvas.width = 300;
+                canvas.height = 100;
+                canvas.style.width = '300px';
+                canvas.style.height = '100px';
+                
+                const serialText = document.createElement('div');
+                serialText.className = 'serial-number';
+                serialText.textContent = serial;
+                
+                const clickHint = document.createElement('div');
+                clickHint.className = 'click-hint';
+                clickHint.textContent = '👆 Clique para marcar como bipado';
+                
+                const status = document.createElement('div');
+                status.className = 'status';
+                if (scannedSerials.has(serial)) {
+                    status.textContent = '✓✓ BIPADO ✓✓';
+                    status.style.color = '#2e7d32';
+                    status.style.fontWeight = 'bold';
+                } else {
+                    status.textContent = '⭕ Aguardando leitura';
+                }
+                
+                wrapper.appendChild(canvas);
+                card.appendChild(deleteBtn);
+                card.appendChild(wrapper);
+                card.appendChild(serialText);
+                card.appendChild(clickHint);
+                card.appendChild(status);
+                container.appendChild(card);
+                
+                card.addEventListener('click', function(e) {
+                    if (e.target !== deleteBtn) {
+                        const serialNum = this.getAttribute('data-serial');
+                        if (!scannedSerials.has(serialNum)) {
+                            markAsScanned(serialNum, true);
+                            highlightCard(this);
+                        } else {
+                            highlightCard(this);
+                            showNotification(`ℹ️ Código ${serialNum} já foi bipado`, 'error');
+                        }
+                    }
+                });
+                
+                cards.push(card);
+                
+                try {
+                    JsBarcode(canvas, serial, {
+                        format: "CODE128",
+                        width: 2,
+                        height: 80,
+                        displayValue: true,
+                        fontSize: 14,
+                        margin: 5,
+                        textAlign: "center",
+                        textMargin: 5
+                    });
+                } catch (error) {
+                    console.error(`Erro ao gerar código para ${serial}:`, error);
+                    status.textContent = '❌ Erro ao gerar código';
+                    status.style.color = 'red';
+                }
+            });
+            
+            updateStats();
+        }
+        
+        // Destacar card
+        function highlightCard(card) {
+            cards.forEach(c => {
+                c.classList.remove('highlighted');
+            });
+            card.classList.add('highlighted');
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        
+        // Pesquisar
+        function searchSerial() {
+            const searchTerm = cleanSerialNumber(document.getElementById('searchInput').value).toUpperCase();
+            
+            if (searchTerm === '') {
+                cards.forEach(card => {
+                    card.classList.remove('hidden');
+                });
+                return;
+            }
+            
+            let found = false;
+            let foundCard = null;
+            
+            cards.forEach(card => {
+                const serial = card.getAttribute('data-serial').toUpperCase();
+                if (serial.includes(searchTerm)) {
+                    card.classList.remove('hidden');
+                    if (!found) {
+                        foundCard = card;
+                        found = true;
+                    }
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+            
+            if (foundCard) {
+                highlightCard(foundCard);
+                showNotification(`🔍 Encontrado: ${foundCard.getAttribute('data-serial')}`);
+            } else {
+                showNotification(`❌ Nenhum código encontrado com: "${searchTerm}"`, 'error');
+            }
+        }
+        
+        // Limpar pesquisa
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            cards.forEach(card => {
+                card.classList.remove('hidden');
+            });
+            cards.forEach(card => {
+                card.classList.remove('highlighted');
+            });
+            showNotification('🗑️ Pesquisa limpa!');
+        }
+        
+        // Resetar bipagens
+        function resetScanned() {
+            if (confirm('⚠️ Tem certeza que deseja resetar TODAS as bipagens? Esta ação não pode ser desfeita.')) {
+                scannedSerials.clear();
+                saveData();
+                
+                cards.forEach(card => {
+                    card.classList.remove('scanned');
+                    const statusDiv = card.querySelector('.status');
+                    if (statusDiv) {
+                        statusDiv.textContent = '⭕ Aguardando leitura';
+                        statusDiv.style.color = '#4CAF50';
+                        statusDiv.style.fontWeight = 'normal';
+                    }
+                });
+                
+                updateStats();
+                showNotification('🔄 Todas as bipagens foram resetadas!');
+            }
+        }
+        
+        // Configurar leitor de código de barras
+        function setupBarcodeListener() {
+            let inputBuffer = '';
+            let timeout = null;
+            
+            document.addEventListener('keydown', function(e) {
+                if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') {
+                    return;
+                }
+                
+                if (e.key === 'Enter') {
+                    if (inputBuffer.length > 0) {
+                        const cleanedSerial = cleanSerialNumber(inputBuffer);
+                        inputBuffer = '';
+                        
+                        if (serialNumbers.includes(cleanedSerial)) {
+                            markAsScanned(cleanedSerial);
+                            const card = cards.find(c => c.getAttribute('data-serial') === cleanedSerial);
+                            if (card) highlightCard(card);
+                        } else {
+                            showNotification(`❌ Código não encontrado: ${cleanedSerial}`, 'error');
+                        }
+                        
+                        if (timeout) clearTimeout(timeout);
+                        timeout = null;
+                    }
+                } else if (e.key.length === 1 && e.key !== 'Enter') {
+                    if (timeout) clearTimeout(timeout);
+                    inputBuffer += e.key;
+                    
+                    timeout = setTimeout(() => {
+                        inputBuffer = '';
+                        timeout = null;
+                    }, 100);
+                }
+            });
+        }
+        
+        // Configurar eventos
+        function setupEvents() {
+            document.getElementById('searchBtn').addEventListener('click', searchSerial);
+            document.getElementById('clearBtn').addEventListener('click', clearSearch);
+            document.getElementById('resetBtn').addEventListener('click', resetScanned);
+            document.getElementById('addSerialsBtn').addEventListener('click', addNewSerials);
+            document.getElementById('exampleBtn').addEventListener('click', loadExample);
+            document.getElementById('clearAllSerialsBtn').addEventListener('click', clearAllSerials);
+            document.getElementById('deleteMultipleBtn').addEventListener('click', openDeleteMultipleModal);
+            document.getElementById('searchInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') searchSerial();
+            });
+            
+            document.getElementById('modalConfirmBtn').addEventListener('click', confirmDelete);
+            document.getElementById('modalCancelBtn').addEventListener('click', closeModal);
+            window.addEventListener('click', (e) => {
+                if (e.target === document.getElementById('modal')) closeModal();
+            });
+        }
+        
+        // Inicializar
+        if (typeof JsBarcode !== 'undefined') {
+            loadSavedData();
+            generateBarcodes();
+            setupEvents();
+            setupBarcodeListener();
+            console.log(`✅ Sistema inicializado: ${serialNumbers.length} códigos, ${scannedSerials.size} bipados`);
+        } else {
+            container.innerHTML = '<div class="no-results">❌ Erro ao carregar a biblioteca. Recarregue a página.</div>';
+        }
+    </script>
+</body>
+</html>
